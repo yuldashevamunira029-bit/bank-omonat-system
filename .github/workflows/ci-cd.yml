@@ -1,0 +1,31 @@
+﻿name: Bank Deposit CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r monolith-app/requirements.txt
+          pip install -r interest-service/requirements.txt
+
+      - name: Syntax check
+        run: |
+          python -m py_compile monolith-app/app.py interest-service/service.py
+
+      - name: Build Docker images
+        run: |
+          docker build -t bank-monolith:ci ./monolith-app
+          docker build -t bank-interest:ci ./interest-service
